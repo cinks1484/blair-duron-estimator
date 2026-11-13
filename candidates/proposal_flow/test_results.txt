@@ -1,18 +1,22 @@
-Publication-time verification: BLOCKED before test assertions. The read-only workspace could not create the temporary SQLite directory. No application assertion failure was observed. The relative pricing import was adjusted for this repository layout and requires a complete rerun in a writable workspace.
+Independent repository-layout validation: 21/21 PASS. Core SHA256 4e870c550fcacca3535f560b5bc08b4e0db864df18941971af76697b85028c95; test SHA256 b40b7b07f23e9f4829b4ef92904d30668600c0ccbac81ad50bf685d737cdea58. Sibling pricing package verified against repository commit a3b36d93ca04d5ebd493d131b539cb965fddea6d. Writable temporary workspace used. The test variant changes only the sibling-directory import.
 
-Original package test run (before repository-relative import adjustment):
+Source package test log (same 21 cases):
 test_amount_validation (test_proposal_flow.Tests.test_amount_validation) ... ok
 test_concurrent_editor (test_proposal_flow.Tests.test_concurrent_editor) ... ok
 test_deal_immutable (test_proposal_flow.Tests.test_deal_immutable) ... ok
 test_duplicate_scope (test_proposal_flow.Tests.test_duplicate_scope) ... ok
+test_failed_preview_releases_transaction (test_proposal_flow.Tests.test_failed_preview_releases_transaction) ... ok
 test_group_and_private_allowlist (test_proposal_flow.Tests.test_group_and_private_allowlist) ... ok
 test_idempotent_retry (test_proposal_flow.Tests.test_idempotent_retry) ... ok
 test_key_payload_mismatch (test_proposal_flow.Tests.test_key_payload_mismatch) ... ok
 test_logo_and_escaping (test_proposal_flow.Tests.test_logo_and_escaping) ... ok
 test_missing_scope_terms (test_proposal_flow.Tests.test_missing_scope_terms) ... ok
+test_other_trade_warning (test_proposal_flow.Tests.test_other_trade_warning) ... ok
 test_policy_change (test_proposal_flow.Tests.test_policy_change) ... ok
+test_preview_serializes_interleaved_save (test_proposal_flow.Tests.test_preview_serializes_interleaved_save) ... ok
 test_pricing_to_saved_projection (test_proposal_flow.Tests.test_pricing_to_saved_projection) ... ok
 test_reopen (test_proposal_flow.Tests.test_reopen) ... ok
+test_review_serializes_interleaved_save (test_proposal_flow.Tests.test_review_serializes_interleaved_save) ... ok
 test_revision_invalidates (test_proposal_flow.Tests.test_revision_invalidates) ... ok
 test_source_change (test_proposal_flow.Tests.test_source_change) ... ok
 test_total_mismatch (test_proposal_flow.Tests.test_total_mismatch) ... ok
@@ -20,6 +24,6 @@ test_type_count (test_proposal_flow.Tests.test_type_count) ... ok
 test_unreviewed (test_proposal_flow.Tests.test_unreviewed) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 0.013s
+Ran 21 tests in 0.018s
 
 OK

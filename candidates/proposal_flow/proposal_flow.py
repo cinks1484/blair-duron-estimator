@@ -80,6 +80,15 @@ class Store:
             if self.db.in_transaction: self.db.execute('ROLLBACK')
             raise
     def review(self,estimate,revision,dependencies,reviewer):
+        # Serialize the whole check/write against all revision saves.
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self._review(estimate,revision,dependencies,reviewer)
+            self.db.execute("COMMIT")
+        except Exception:
+            if self.db.in_transaction: self.db.execute("ROLLBACK")
+            raise
+    def _review(self,estimate,revision,dependencies,reviewer):
         """Test-only review. Native implementation must resolve trusted identity/receipt itself."""
         if not nonempty(reviewer): raise Hold('MISSING_REVIEWER')
         item=self.load(estimate)
@@ -89,6 +98,17 @@ class Store:
     @staticmethod
     def dependencies(packet): return {'sources':packet['source_versions'],'policy':packet['policy_version']}
     def preview(self,estimate,revision,current_dependencies):
+        # Linearization point is COMMIT. A later revision may stale this draft;
+        # this method is NOT permission to publish it after the transaction.
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            result=self._preview(estimate,revision,current_dependencies)
+            self.db.execute("COMMIT")
+            return result
+        except Exception:
+            if self.db.in_transaction: self.db.execute("ROLLBACK")
+            raise
+    def _preview(self,estimate,revision,current_dependencies):
         item=self.load(estimate)
         if item['revision']!=revision: raise Hold('STALE_EXPORT')
         review=self.db.execute('SELECT hash,dependencies FROM reviews WHERE estimate=? AND revision=?',(estimate,revision)).fetchone()
@@ -122,5 +142,5 @@ def render_html(public,logo_data_uri):
             for key in ['inclusions','exclusions']:
                 parts.append('<strong>'+key.title()+'</strong><ul>'+''.join('<li>'+e(v)+'</li>' for v in scope[key])+'</ul>')
         parts.append('</section>')
-    parts.append(f'<h2>Total: ${e(public["total"])} USD</h2><small>Internal test preview. Not approved for customer delivery.</small></html>')
+    parts.append(f'<p>Work interrupted by other trades, changed site conditions, or changes to the included scope may require a written change order and schedule adjustment.</p><h2>Total: ${e(public["total"])} USD</h2><small>Internal test preview. Not approved for customer delivery.</small></html>')
     return ''.join(parts)

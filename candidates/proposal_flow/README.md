@@ -1,6 +1,6 @@
 # Estimate persistence and proposal integration reference
 
-13 November 2026. OFFLINE TEST ADAPTER ONLY. Seventeen focused tests passed in the original package. The publication-time rerun was blocked before assertions because the read-only workspace could not create its temporary SQLite directory; the repository-relative pricing import adjustment remains to be rerun in a writable test workspace. No live Creator changes, customer sharing, release, production persistence, or end-to-end acceptance is claimed.
+13 November 2026. OFFLINE TEST ADAPTER ONLY. Twenty-one focused tests passed in the reviewed source package and independently in the exact repository-layout variant. No live Creator changes, customer sharing, release, production persistence, or end-to-end acceptance is claimed.
 
 ## Implemented and exercised
 - SQLite transactional revision save, immutable previous versions and originating Deal ID, compare-and-swap current revision, stable request keys, collision rejection, repeat-save replay and reopen.
@@ -26,3 +26,10 @@ A verified current PNG/JPEG logo is required for branded HTML. No logo assets or
 Native compile/execute, true complete multi-scope source pricing, interview handoff, save/reopen under real identities, protected approval, atomic staleness and duplicate publication protection, actual logo/render/PDF inspection, final all-inclusive amounts versus approved total, internal/private versus client artifact scans, effective permissions, and same-Deal CRM handoff/readback. Production remains unaccepted until independently evidenced.
 
 Run: `python -B -m unittest -v`
+
+## Independent QA race correction
+Independent review reproduced a revision changing between preview read and output construction. Review and preview now each use one BEGIN IMMEDIATE transaction around the entire read/check/write or projection operation, with rollback on failure. Commit is the linearization point. A second SQLite connection cannot commit a revision during those operations. Two deterministic interleaving regression tests exercise that exact boundary for both preview and review. A failed preview also proves transaction release. Twenty-one focused tests now pass.
+
+This fixes the local snapshot race, not external publication: a revision can change immediately after COMMIT, as with any returned snapshot. The output remains a non-releasing draft. Native publication must execute its current-version/dependency/ACL validation and durable artifact/outbox creation in one transaction, and dispatch must revalidate or cancel superseded pending artifacts. Do not pass a preview response to a customer-send API as an approval receipt. No native publish implementation or atomic cross-service guarantee is claimed.
+
+The draft renderer now includes the requested standard warning for interruptions by other trades, changed conditions or scope changes requiring a written change order and schedule adjustment. Production proposal language remains subject to the existing approved template.

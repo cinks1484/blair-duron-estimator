@@ -67,6 +67,51 @@ class Tests(unittest.TestCase):
         import base64
         logo='data:image/png;base64,'+base64.b64encode(b'\x89PNG\r\n\x1a\nTEST_ONLY').decode()
         rendered=render_html(out,logo);self.assertNotIn('<script>',rendered);self.assertIn('&lt;script&gt;',rendered);self.assertNotIn('PRIVATE',rendered)
+    def test_preview_serializes_interleaved_save(self):
+        self.preview()
+        other=Store(self.path);other.db.execute('PRAGMA busy_timeout=0')
+        original=self.s.load;observed=[]
+        def interleave(*args,**kwargs):
+            result=original(*args,**kwargs)
+            p=fixture();p['project']='Concurrent revision'
+            with self.assertRaisesRegex(sqlite3.OperationalError,'locked'):
+                other.save('EST-TEST',1,p,'concurrent-save')
+            observed.append(True)
+            return result
+        self.s.load=interleave
+        out=self.s.preview('EST-TEST',1,self.s.dependencies(self.p))
+        self.s.load=original
+        self.assertTrue(observed);self.assertEqual(out['project'],'Two-type test job')
+        p=fixture();p['project']='Concurrent revision'
+        other.save('EST-TEST',1,p,'concurrent-save')
+        with self.assertRaisesRegex(Hold,'STALE_EXPORT'):
+            self.s.preview('EST-TEST',1,self.s.dependencies(self.p))
+        other.db.close()
+    def test_review_serializes_interleaved_save(self):
+        self.save();other=Store(self.path);other.db.execute('PRAGMA busy_timeout=0')
+        original=self.s.load;observed=[]
+        def interleave(*args,**kwargs):
+            result=original(*args,**kwargs)
+            with self.assertRaisesRegex(sqlite3.OperationalError,'locked'):
+                other.save('EST-TEST',1,fixture(),'concurrent-save')
+            observed.append(True);return result
+        self.s.load=interleave
+        self.s.review('EST-TEST',1,self.s.dependencies(self.p),'test-reviewer')
+        self.s.load=original;self.assertTrue(observed)
+        other.save('EST-TEST',1,fixture(),'concurrent-save')
+        with self.assertRaisesRegex(Hold,'NOT_REVIEWED'):
+            self.s.preview('EST-TEST',2,self.s.dependencies(self.p))
+        other.db.close()
+    def test_failed_preview_releases_transaction(self):
+        self.save()
+        with self.assertRaises(Hold):self.s.preview('EST-TEST',1,self.s.dependencies(self.p))
+        self.assertFalse(self.s.db.in_transaction)
+        self.s.review('EST-TEST',1,self.s.dependencies(self.p),'test-reviewer')
+        self.assertFalse(self.s.db.in_transaction)
+    def test_other_trade_warning(self):
+        import base64
+        logo='data:image/png;base64,'+base64.b64encode(b'\x89PNG\r\n\x1a\nTEST_ONLY').decode()
+        self.assertIn('interrupted by other trades',render_html(self.preview(),logo))
     def test_pricing_to_saved_projection(self):
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'pricing'))
         from pricing_rules import calculate
