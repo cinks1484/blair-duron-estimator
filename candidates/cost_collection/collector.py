@@ -8,16 +8,27 @@ CATEGORIES = ('material', 'labor', 'equipment', 'consumables', 'travel',
 ALIASES = {'technician_regular_allowance': 'labor',
            'testing_technician_regular_allowance': 'labor'}
 
-def money(value):
+def decimal_amount(value):
     if value is None or isinstance(value, bool):
         raise ValueError('missing or invalid amount')
     try:
         d = Decimal(str(value))
-        if not d.is_finite() or d < 0:
-            raise ValueError('nonfinite or negative amount')
-        return d.quantize(Decimal('.01'), rounding=ROUND_HALF_UP)
+        if not d.is_finite() or d < 0 or d > Decimal('100000000'):
+            raise ValueError('nonfinite, negative or out-of-bound amount')
+        if d.as_tuple().exponent < -12:
+            raise ValueError('unsupported amount precision')
+        return d
     except InvalidOperation as e:
         raise ValueError('invalid amount') from e
+
+def money(value):
+    try:
+        d = Decimal(str(value))
+        if not d.is_finite() or d < 0:
+            raise ValueError('invalid aggregate amount')
+        return d.quantize(Decimal('.01'), rounding=ROUND_HALF_UP)
+    except InvalidOperation as e:
+        raise ValueError('unsupported aggregate precision') from e
 
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
@@ -64,6 +75,10 @@ def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
             holds.append('HOLD_CANDIDATE_BINDING:' + key)
             conflicts.add(key)
             continue
+        if extra and row.get('scope_id') is not None and row['scope_id'] not in {s.get('scope_id') for s in snapshot.get('source_rows', [])}:
+            holds.append('HOLD_CANDIDATE_SCOPE:' + key)
+            conflicts.add(key)
+            continue
         if not row.get('source_reference') or not row.get('source_fingerprint'):
             holds.append('HOLD_SOURCE_EVIDENCE:' + key)
             conflicts.add(key)
@@ -79,12 +94,14 @@ def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
             conflicts.add(key)
             continue
         try:
-            cost = money(row.get('cost'))
+            if extra and isinstance(row.get('cost'), float):
+                raise ValueError('candidate costs require decimal strings')
+            cost = decimal_amount(row.get('cost'))
         except ValueError:
             holds.append('HOLD_COST:' + key)
             conflicts.add(key)
             continue
-        canonical = dict(row, category=category, cost=str(cost))
+        canonical = dict(row, category=category, cost=str(cost), unrounded_decimal=str(cost), covers=list(covers))
         if key in owners:
             if owners[key] != canonical:
                 conflicts.add(key)
@@ -104,7 +121,8 @@ def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
         members = [v for v in accepted.values() if v['category'] == category]
         categories[category] = {
             'status': 'PARTIAL_KNOWN' if members else 'HELD_UNKNOWN',
-            'known_cost': str(sum((money(v['cost']) for v in members), Decimal('0.00'))) if members else None,
+            'known_cost': str(money(sum((decimal_amount(v['cost']) for v in members), Decimal('0')))) if members else None,
+            'known_cost_unrounded': str(sum((decimal_amount(v['cost']) for v in members), Decimal('0'))) if members else None,
             'complete_cost': None,
             'owner_keys': sorted(v['owner_key'] for v in members),
         }
@@ -119,19 +137,21 @@ def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
                 holds.append('HOLD_EXCLUSION_EVIDENCE:' + str(ob.get('key')))
         elif ob.get('disposition') not in ('OWNED', 'INCLUDED'):
             holds.append('HOLD_OBLIGATION:' + str(ob.get('key')))
-    baseline_sum = sum((money(r['cost']) for k, r in accepted.items() if k in baseline), Decimal('0.00'))
+    baseline_sum = sum((decimal_amount(r['cost']) for k, r in accepted.items() if k in baseline), Decimal('0'))
     try:
-        if baseline_sum != money(snapshot.get('ledger', {}).get('known_cost_subtotal')):
+        if money(baseline_sum) != money(snapshot.get('ledger', {}).get('known_cost_subtotal')):
             holds.append('HOLD_BASELINE_SUBTOTAL_RECONCILIATION')
     except ValueError:
         holds.append('HOLD_BASELINE_SUBTOTAL_RECONCILIATION')
     return {
-        'contract': 'BD_COST_COLLECTION_DRY_RUN_R1', 'status': 'HOLD_COMPLETE_COST',
+        'contract': 'BD_COST_COLLECTION_DRY_RUN_R2', 'status': 'HOLD_COMPLETE_COST',
         'estimate_id': estimate, 'captured_source_fingerprint': source,
         'source_recheck_matches': bool(source and source == final_source_fingerprint),
         'categories': categories, 'ledger_by_owner': accepted,
         'rejected_owner_keys': sorted(conflicts),
-        'known_cost_subtotal': str(sum((money(r['cost']) for r in accepted.values()), Decimal('0.00'))) if accepted else None,
+        'known_cost_subtotal': str(money(sum((decimal_amount(r['cost']) for r in accepted.values()), Decimal('0')))) if accepted else None,
+        'known_cost_subtotal_unrounded': str(sum((decimal_amount(r['cost']) for r in accepted.values()), Decimal('0'))) if accepted else None,
+        'rounding_policy': 'EXACT_OWNER_COSTS_AGGREGATE_HALF_UP_DISPLAY_ONLY',
         'complete_estimated_cost': None, 'actual_cost_total': None,
         'final_selling_total': None, 'tax_inclusive_total': None,
         'quote_ready': False, 'approval_granted': False, 'release_allowed': False,

@@ -80,4 +80,75 @@ class Tests(unittest.TestCase):
         k=next(iter(self.s['ledger']['ledger_by_owner']))
         self.s['ledger']['ledger_by_owner'][k]['owner_key']='wrong'
         self.assertTrue(any('HOLD_OWNER_KEY_MISMATCH' in h for h in self.run_collection()['holds']))
+
+class PrecisionAndBridge(unittest.TestCase):
+    setUp = Tests.setUp
+    row = Tests.row
+    run_collection = Tests.run_collection
+    def tiny(self):
+        a=self.row(cost='0.004', key='tiny:a'); b=self.row(cost='0.004', key='tiny:b')
+        self.s['ledger']['ledger_by_owner']={r['owner_key']:r for r in (a,b)}
+        self.s['ledger']['known_cost_subtotal']='0.01'
+        self.s['obligations']=[]
+        return self.run_collection()
+    def test_fractional_native_costs_preserved(self):
+        r=self.tiny()
+        self.assertEqual(r['known_cost_subtotal'],'0.01')
+        self.assertEqual(r['known_cost_subtotal_unrounded'],'0.008')
+        self.assertEqual(r['ledger_by_owner']['tiny:a']['cost'],'0.004')
+        self.assertEqual(r['categories']['freight']['known_cost_unrounded'],'0.008')
+        self.assertNotIn('HOLD_BASELINE_SUBTOTAL_RECONCILIATION',r['holds'])
+    def test_pricing_rounding_boundary_held(self):
+        from pricing_bridge import pricing_cost_transport
+        r=pricing_cost_transport(self.tiny())
+        self.assertEqual([x['amount'] for x in r['cost_rows']],['0.004','0.004'])
+        self.assertTrue(any('APPROVED_ROUNDING_BOUNDARY' in h for h in r['holds']))
+    def test_transport_never_self_certifies_scope(self):
+        from pricing_bridge import pricing_cost_transport
+        r=pricing_cost_transport(self.run_collection())
+        self.assertIsNone(r['expected_cost_owners'])
+        self.assertFalse(r['cost_complete'])
+    def test_transport_maps_all_unambiguous_categories(self):
+        from pricing_bridge import pricing_cost_transport, KIND_MAP
+        r=pricing_cost_transport(self.run_collection([self.row(c,key=c) for c in KIND_MAP]))
+        self.assertTrue(all(x['kind']==KIND_MAP[x['collection_category']] for x in r['cost_rows']))
+        self.assertEqual(len({x['owner_key'] for x in r['cost_rows']}),len(r['cost_rows']))
+    def test_combined_lodging_needs_source_split(self):
+        from pricing_bridge import pricing_cost_transport
+        a=self.row('lodging_per_diem')
+        r=pricing_cost_transport(self.run_collection([a]))
+        self.assertTrue(any('LODGING_PER_DIEM_SPLIT' in h for h in r['holds']))
+        a['pricing_kind']='lodging'
+        self.assertTrue(any(x['kind']=='lodging' for x in pricing_cost_transport(self.run_collection([a]))['cost_rows']))
+    def test_foreign_scope_rejected(self):
+        a=self.row(); a['scope_id']='foreign'
+        self.assertIn('HOLD_CANDIDATE_SCOPE:'+a['owner_key'],self.run_collection([a])['holds'])
+    def test_missing_cost_remains_held_through_bridge(self):
+        from pricing_bridge import pricing_cost_transport
+        r=pricing_cost_transport(self.run_collection([self.row(cost=None)]))
+        self.assertTrue(any('HOLD_COST:' in h for h in r['holds']))
+        self.assertFalse(r['cost_complete'])
+
+class Hardening(unittest.TestCase):
+    setUp = Tests.setUp
+    row = Tests.row
+    run_collection = Tests.run_collection
+    def test_missing_optional_covers_normalized(self):
+        from pricing_bridge import pricing_cost_transport
+        a=self.row(); del a['covers']
+        r=self.run_collection([a])
+        self.assertEqual(r['ledger_by_owner'][a['owner_key']]['covers'],[])
+        self.assertEqual(next(x for x in pricing_cost_transport(r)['cost_rows'] if x['owner_key']==a['owner_key'])['covers'],[])
+    def test_extreme_numbers_hold_without_crash(self):
+        for cost in ('1e100','100000001','1e-100','0.1234567890123'):
+            r=self.run_collection([self.row(cost=cost)])
+            self.assertIn('HOLD_COST:job:freight_cost',r['holds'])
+            self.assertEqual(r['known_cost_subtotal'],'8906.30')
+    def test_invalid_baseline_total_holds(self):
+        self.s['ledger']['known_cost_subtotal']='1e100'
+        self.assertIn('HOLD_BASELINE_SUBTOTAL_RECONCILIATION',self.run_collection()['holds'])
+    def test_new_float_candidate_rejected(self):
+        r=self.run_collection([self.row(cost=0.004)])
+        self.assertIn('HOLD_COST:job:freight_cost',r['holds'])
+
 if __name__=='__main__': unittest.main(verbosity=2)
