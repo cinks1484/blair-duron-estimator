@@ -1,0 +1,25 @@
+Publication-time verification: BLOCKED before test assertions. The read-only workspace could not create the temporary SQLite directory. No application assertion failure was observed. The relative pricing import was adjusted for this repository layout and requires a complete rerun in a writable workspace.
+
+Original package test run (before repository-relative import adjustment):
+test_amount_validation (test_proposal_flow.Tests.test_amount_validation) ... ok
+test_concurrent_editor (test_proposal_flow.Tests.test_concurrent_editor) ... ok
+test_deal_immutable (test_proposal_flow.Tests.test_deal_immutable) ... ok
+test_duplicate_scope (test_proposal_flow.Tests.test_duplicate_scope) ... ok
+test_group_and_private_allowlist (test_proposal_flow.Tests.test_group_and_private_allowlist) ... ok
+test_idempotent_retry (test_proposal_flow.Tests.test_idempotent_retry) ... ok
+test_key_payload_mismatch (test_proposal_flow.Tests.test_key_payload_mismatch) ... ok
+test_logo_and_escaping (test_proposal_flow.Tests.test_logo_and_escaping) ... ok
+test_missing_scope_terms (test_proposal_flow.Tests.test_missing_scope_terms) ... ok
+test_policy_change (test_proposal_flow.Tests.test_policy_change) ... ok
+test_pricing_to_saved_projection (test_proposal_flow.Tests.test_pricing_to_saved_projection) ... ok
+test_reopen (test_proposal_flow.Tests.test_reopen) ... ok
+test_revision_invalidates (test_proposal_flow.Tests.test_revision_invalidates) ... ok
+test_source_change (test_proposal_flow.Tests.test_source_change) ... ok
+test_total_mismatch (test_proposal_flow.Tests.test_total_mismatch) ... ok
+test_type_count (test_proposal_flow.Tests.test_type_count) ... ok
+test_unreviewed (test_proposal_flow.Tests.test_unreviewed) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.013s
+
+OK

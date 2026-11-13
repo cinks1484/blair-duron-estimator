@@ -1,0 +1,6 @@
+Publication-time in-memory module execution of the exact repository text; no source files modified.
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.000s
+
+OK
