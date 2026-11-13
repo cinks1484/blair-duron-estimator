@@ -11,12 +11,17 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
 def digest(value): return hashlib.sha256(canonical(value).encode()).hexdigest()
 def cents(value):
+    # Integer-only parser: independent of process-global Decimal precision/traps.
+    import re
     if not isinstance(value,str): raise Hold('AMOUNT_MUST_BE_DECIMAL_STRING')
-    try: n=Decimal(value)
-    except InvalidOperation: raise Hold('INVALID_AMOUNT')
-    if not n.is_finite() or n < 0 or n > 100000000 or n != n.quantize(Decimal('.01')): raise Hold('INVALID_AMOUNT')
-    return int(n*100)
-def money(value): return format(Decimal(value)/100,'.2f')
+    if len(value)>32 or not re.fullmatch(r'[0-9]+(?:\.[0-9]{1,2})?',value): raise Hold('INVALID_AMOUNT')
+    whole,_,fraction=value.partition('.')
+    result=int(whole)*100+int((fraction+'00')[:2])
+    if result>10000000000: raise Hold('INVALID_AMOUNT')
+    return result
+def money(value):
+    if type(value) is not int or value<0: raise Hold('INVALID_CENTS')
+    return f'{value//100}.{value%100:02d}'
 def nonempty(value): return isinstance(value,str) and bool(value.strip())
 
 def validate(packet):

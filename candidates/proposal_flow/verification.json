@@ -1,13 +1,23 @@
 {
   "status": "OFFLINE_REFERENCE_ONLY",
-  "core_sha256": "b86cac1768c5c3844a9119e42a9a2344175a0fdcaf67b763902f30690d46d15b",
-  "test_sha256": "219f5f3b402c8e0c073e860990ee2749f57d8aa7aff664533f681998fb507797",
-  "tests_passed": 28,
-  "tests_total": 28,
-  "additional_independent_checks": 7,
-  "independent_repository_layout_verified": true,
+  "hashes": {
+    "candidates/proposal_flow/test_allocation.py": "c04c25d43e29b41136ca0b38c0c5cc7f8bebc112b37a0996024ecc025999608e",
+    "candidates/proposal_flow/proposal_flow.py": "4e35aa063c6bc3a9e5fce8d5dd43e8a2c787d11b9ef24db6ad11350d68b8f909",
+    "candidates/proposal_flow/allocation.py": "99b7f0342a6bce007763a6eb14b4c26a082e678ec1d3acf851b4d7f8de78bf51",
+    "candidates/proposal_flow/test_proposal_flow.py": "219f5f3b402c8e0c073e860990ee2749f57d8aa7aff664533f681998fb507797"
+  },
+  "tests_passed": 50,
+  "independent_exact_repository_layout_verified": true,
+  "independent_allocation_cases_passed": 400,
+  "pricing_dependency_commit": "e053ffdbf1fd9fa06648b61f0f5a3046a8fb6c90",
   "native_deployed": false,
+  "eligibility_verified": false,
+  "release_allowed": false,
   "external_send_performed": false,
   "production_publication_implemented": false,
-  "limitation": "Local SQLite outbox and simulated dispatch only; no Creator transaction, effective ACL or atomic external-delivery guarantee. Historical dispatched_test entries do not assert current revision freshness."
+  "remaining": [
+    "Authenticate source eligibility, baseline manifests, ownership and permissions upstream.",
+    "Verify native precision, saved-estimate integration and durable artifact dispatch.",
+    "Configurable expert allocation convention is not historical owner-approved policy."
+  ]
 }

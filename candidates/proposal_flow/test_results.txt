@@ -1,6 +1,28 @@
-Independent exact repository-layout rerun: 28/28 PASS. Seven additional independent checks passed; see independent_checks.json. Sibling pricing source verified from the published repository. No native integration or external send performed.
+Independent exact repository-layout suite: 50/50 PASS, including SQLite save/reopen projection. Independent allocation oracle: 400 seeded cases with 2–20 types passed exact integer quota, tie and permutation checks. Eligibility and native integration remain unverified.
 
-Source package suite log (same 28 cases):
+Source-package suite log (same 50 cases):
+test_allocation_saved_customer_projection (test_allocation.AllocationTests.test_allocation_saved_customer_projection) ... ok
+test_arbitrary_weights_rejected (test_allocation.AllocationTests.test_arbitrary_weights_rejected) ... ok
+test_boundary_mismatch_held (test_allocation.AllocationTests.test_boundary_mismatch_held) ... ok
+test_customer_mismatch_held (test_allocation.AllocationTests.test_customer_mismatch_held) ... ok
+test_decimal_context_isolation (test_allocation.AllocationTests.test_decimal_context_isolation) ... ok
+test_direct_tax_not_spread (test_allocation.AllocationTests.test_direct_tax_not_spread) ... ok
+test_duplicate_owner_held (test_allocation.AllocationTests.test_duplicate_owner_held) ... ok
+test_exact_total_and_owner_preservation (test_allocation.AllocationTests.test_exact_total_and_owner_preservation) ... ok
+test_forged_baseline_manifest_rejected (test_allocation.AllocationTests.test_forged_baseline_manifest_rejected) ... ok
+test_missing_baseline_manifest_rejected (test_allocation.AllocationTests.test_missing_baseline_manifest_rejected) ... ok
+test_missing_owner_held (test_allocation.AllocationTests.test_missing_owner_held) ... ok
+test_missing_scope_held (test_allocation.AllocationTests.test_missing_scope_held) ... ok
+test_negative_or_fractional_cent_held (test_allocation.AllocationTests.test_negative_or_fractional_cent_held) ... ok
+test_noncanonical_money_held (test_allocation.AllocationTests.test_noncanonical_money_held) ... ok
+test_one_penny_tie_stable_id (test_allocation.AllocationTests.test_one_penny_tie_stable_id) ... ok
+test_permutation_invariant (test_allocation.AllocationTests.test_permutation_invariant) ... ok
+test_randomized_penny_reconciliation (test_allocation.AllocationTests.test_randomized_penny_reconciliation) ... ok
+test_shared_tax_held (test_allocation.AllocationTests.test_shared_tax_held) ... ok
+test_unknown_component_held (test_allocation.AllocationTests.test_unknown_component_held) ... ok
+test_unknown_eligible_type_held (test_allocation.AllocationTests.test_unknown_eligible_type_held) ... ok
+test_zero_weight_gets_nothing (test_allocation.AllocationTests.test_zero_weight_gets_nothing) ... ok
+test_zero_weights_held (test_allocation.AllocationTests.test_zero_weights_held) ... ok
 test_amount_validation (test_proposal_flow.Tests.test_amount_validation) ... ok
 test_concurrent_editor (test_proposal_flow.Tests.test_concurrent_editor) ... ok
 test_deal_immutable (test_proposal_flow.Tests.test_deal_immutable) ... ok
@@ -31,6 +53,6 @@ test_type_count (test_proposal_flow.Tests.test_type_count) ... ok
 test_unreviewed (test_proposal_flow.Tests.test_unreviewed) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 0.026s
+Ran 50 tests in 0.044s
 
 OK

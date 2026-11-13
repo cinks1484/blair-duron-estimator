@@ -1,19 +1,26 @@
 {
-  "core_sha256": "b86cac1768c5c3844a9119e42a9a2344175a0fdcaf67b763902f30690d46d15b",
-  "original_tests_sha256": "4111e31899df79a15308e0a47e7ec52e307176d841c270beefd4e590aaf52ecb",
-  "repo_tests_sha256": "219f5f3b402c8e0c073e860990ee2749f57d8aa7aff664533f681998fb507797",
-  "independent_cases_passed": [
-    "envelope_tamper_cancelled",
-    "review_removed_cancelled",
-    "source_changed_cancelled",
-    "missing_artifact_rollback",
-    "stale_enqueue_rollback",
-    "repeat_cancel_stays_cancelled",
-    "after_dispatch_revision_historical_state_only"
+  "status": "OFFLINE_REFERENCE_ONLY",
+  "hashes": {
+    "candidates/proposal_flow/test_allocation.py": "c04c25d43e29b41136ca0b38c0c5cc7f8bebc112b37a0996024ecc025999608e",
+    "candidates/proposal_flow/proposal_flow.py": "4e35aa063c6bc3a9e5fce8d5dd43e8a2c787d11b9ef24db6ad11350d68b8f909",
+    "candidates/proposal_flow/allocation.py": "99b7f0342a6bce007763a6eb14b4c26a082e678ec1d3acf851b4d7f8de78bf51",
+    "candidates/proposal_flow/test_proposal_flow.py": "219f5f3b402c8e0c073e860990ee2749f57d8aa7aff664533f681998fb507797",
+    "candidates/proposal_flow/README.md": "1bcbd4bb456192e08ff381b5a8a15e26adcabca13b15362caee3e0d0fd40367d"
+  },
+  "suite_tests": 50,
+  "independent_seeded_allocation_cases": 400,
+  "independent_checks": [
+    "Exact integer quota and stable tie-breaking across 2–20 flooring types",
+    "Permutation invariance",
+    "Forged weights and coordinated manifest rejection",
+    "Hostile Decimal settings and strict money parser"
   ],
+  "native_verified": false,
+  "eligibility_authenticated": false,
+  "external_send_performed": false,
   "limits": [
-    "Local SQLite reference only",
-    "No external send",
-    "No native or effective permissions verified"
+    "Eligibility and baseline manifests remain caller-supplied test transport.",
+    "Local SQLite reference only; no Creator transaction or effective permission proof.",
+    "No native publication or atomic external-delivery guarantee."
   ]
 }
