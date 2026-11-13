@@ -1,0 +1,8 @@
+*.ds
+*.zip
+*.b64
+.env*
+__pycache__/
+*.pyc
+raw_exports/
+receipts/

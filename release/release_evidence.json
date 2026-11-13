@@ -1,0 +1,76 @@
+{
+  "release_status": "BLOCKED_NATIVE_GATES_NOT_RUN",
+  "candidate_sha256": null,
+  "gates": {
+    "backup_restore": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "client_export": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "concurrency_staleness": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "crm_handoff": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "internal_export": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "native_compile": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "permissions": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "pricing_reconciliation": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "saved_reopen": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    },
+    "workflow_probes": {
+      "status": "NOT RUN",
+      "build_sha256": null,
+      "environment": "development",
+      "tested_at_utc": null,
+      "evidence_ref": null
+    }
+  }
+}

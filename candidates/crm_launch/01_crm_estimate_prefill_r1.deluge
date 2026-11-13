@@ -1,0 +1,44 @@
+map crm_estimate_prefill_r1(string requested_deal_id, map verified_deal, bool actor_can_read_deal)
+{
+    out = Map();
+    out.put("ok",false);
+    out.put("hold","CRM identity or actor access is not verified.");
+    if(actor_can_read_deal != true || requested_deal_id == null)
+    {
+        return out;
+    }
+    if(!requested_deal_id.matches("[0-9]{10,25}"))
+    {
+        return out;
+    }
+    if(verified_deal == null || ifnull(verified_deal.get("id"),"").toString() != requested_deal_id)
+    {
+        return out;
+    }
+    title = ifnull(verified_deal.get("Deal_Name"),"").toString();
+    if(title.trim() == "")
+    {
+        out.put("hold","CRM deal name is missing.");
+        return out;
+    }
+    fields = Map();
+    fields.put("CRM_Deal_ID",requested_deal_id);
+    fields.put("Estimate_Title",title);
+    fields.put("Estimate_Status","Draft");
+    fields.put("Intake_Purpose","Job estimate");
+    job = verified_deal.get("Job");
+    if(job != null)
+    {
+        job_id = ifnull(job.get("id"),"").toString();
+        if(!job_id.matches("[0-9]{10,25}"))
+        {
+            out.put("hold","CRM Job lookup has no valid identity.");
+            return out;
+        }
+        fields.put("Job_ID",job_id);
+    }
+    out.put("ok",true);
+    out.put("hold","");
+    out.put("fields",fields);
+    return out;
+}

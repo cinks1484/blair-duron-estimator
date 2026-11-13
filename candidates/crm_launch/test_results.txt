@@ -1,0 +1,17 @@
+test_access_required (test_launch.LaunchTests.test_access_required) ... ok
+test_binding_tamper (test_launch.LaunchTests.test_binding_tamper) ... ok
+test_blank_name (test_launch.LaunchTests.test_blank_name) ... ok
+test_ids_not_numbers (test_launch.LaunchTests.test_ids_not_numbers) ... ok
+test_job_name_not_identifier (test_launch.LaunchTests.test_job_name_not_identifier) ... ok
+test_job_tamper (test_launch.LaunchTests.test_job_tamper) ... ok
+test_mapping_and_job_identity (test_launch.LaunchTests.test_mapping_and_job_identity) ... ok
+test_no_financial_or_address_prefill (test_launch.LaunchTests.test_no_financial_or_address_prefill) ... ok
+test_no_job_is_not_fabricated (test_launch.LaunchTests.test_no_job_is_not_fabricated) ... ok
+test_url_contains_identity_only (test_launch.LaunchTests.test_url_contains_identity_only) ... ok
+test_valid_binding (test_launch.LaunchTests.test_valid_binding) ... ok
+test_wrong_record (test_launch.LaunchTests.test_wrong_record) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.000s
+
+OK
