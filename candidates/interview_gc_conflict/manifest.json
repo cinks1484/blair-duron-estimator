@@ -1,0 +1,10 @@
+{
+  "source_line": 49310,
+  "change_before": "if(g.get(\"installation_days\") != null && g.get(\"installation_days\").toDecimal() != days || g.get(\"day_basis\") != basis)",
+  "candidate_sha256": "223B41230BD694548B5BBE9AB3D2394C1B32344631F85F5B9BBB15C0E26995F1",
+  "source_sha256": "E40F2C05F75111E9D6E3A641AB2FE164CE770FC1D21C25AFBFE4B92E6CE0E9AB",
+  "change_after": "if(g.get(\"installation_days\") != null && (g.get(\"installation_days\").toDecimal() != days || g.get(\"day_basis\") != basis))",
+  "before_sha256": "8E771456B33D2CD225D0D1DAAE971EDA7D9D5FE27F28804CA1A21F51B136DF5D",
+  "status": "OFFLINE CANDIDATE ONLY; NOT INSTALLED OR COMPILED",
+  "source_export": "Blair_Duron_Job_Lifecycle (35).ds (local only, excluded)"
+}

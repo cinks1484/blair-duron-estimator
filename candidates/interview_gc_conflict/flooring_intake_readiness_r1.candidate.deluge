@@ -1,0 +1,218 @@
+map flooring_intake_readiness_r1(map packet)
+                 {
+                 	out = Map();
+                 	out.put("contract","BD_FLOORING_INTAKE_READINESS_R1");
+                 	out.put("status","HOLD_INTAKE");
+                 	out.put("input_valid",false);
+                 	out.put("declared_groups_ready",false);
+                 	out.put("scope_complete",false);
+                 	out.put("staffing_recommendation_ready",false);
+                 	out.put("pricing_ready",false);
+                 	out.put("approval_granted",false);
+                 	out.put("release_allowed",false);
+                 	out.put("records_written",false);
+                 	out.put("next_type_number",null);
+                 	out.put("qualification","Declared-group intake only. Ancillary/unassigned rows are preserved and not counted; this does not certify complete material scope, productivity or staffing.");
+                 	errors = List();
+                 	holds = List();
+                 	groups = Map();
+                 	numbers = List();
+                 	unassigned = 0;
+                 	declared = 0.0;
+                 	countKnown = false;
+                 	try 
+                 	{
+                 		if(packet.get("contract") != "BD_FLOORING_INTAKE_INPUT_R1")
+                 		{
+                 			out.put("status","HOLD_CONTRACT");
+                 			return out;
+                 		}
+                 		if(packet.get("declared_type_count") == null)
+                 		{
+                 			holds.add("Enter how many flooring types are being estimated in the early interview");
+                 		}
+                 		else
+                 		{
+                 			declared = packet.get("declared_type_count").toDecimal();
+                 			if(declared <= 0 || declared != declared.round(0))
+                 			{
+                 				errors.add("Declared flooring type count must be a positive whole number");
+                 			}
+                 			else
+                 			{
+                 				countKnown = true;
+                 			}
+                 		}
+                 		validUnits = {"SF","LF","EA"};
+                 		scopeRows = ifnull(packet.get("scope_rows"),List());
+                 		for each  r in scopeRows
+                 		{
+                 			if(r.get("type_number") == null)
+                 			{
+                 				unassigned = unassigned + 1;
+                 			}
+                 			else
+                 			{
+                 				typeNumber = r.get("type_number").toDecimal();
+                 				if(typeNumber <= 0 || typeNumber != typeNumber.round(0))
+                 				{
+                 					errors.add("Assigned flooring type number must be a positive whole number");
+                 				}
+                 				else if(countKnown && typeNumber > declared)
+                 				{
+                 					errors.add("Assigned flooring type exceeds declared count: " + typeNumber);
+                 				}
+                 				else
+                 				{
+                 					key = typeNumber.toLong().toString();
+                 					if(!groups.containKey(key))
+                 					{
+                 						g = Map();
+                 						g.put("type_number",typeNumber);
+                 						g.put("row_count",0);
+                 						g.put("material_name","");
+                 						g.put("system_key","");
+                 						g.put("schedule_known","");
+                 						g.put("installation_days",null);
+                 						g.put("day_basis","");
+                 						g.put("schedule_sources",List());
+                 						groups.put(key,g);
+                 						numbers.add(typeNumber);
+                 					}
+                 					g = groups.get(key);
+                 					g.put("row_count",g.get("row_count").toLong() + 1);
+                 					name = ifnull(r.get("material_name"),"").toString().trim();
+                 					systemKey = ifnull(r.get("system_key"),"").toString().trim();
+                 					if(name == "" || systemKey == "")
+                 					{
+                 						holds.add("Flooring group " + key + " needs an explicit material description and one selected system");
+                 					}
+                 					else if(g.get("material_name") == "")
+                 					{
+                 						g.put("material_name",name);
+                 						g.put("system_key",systemKey);
+                 					}
+                 					else if(g.get("material_name").toString().toLowerCase() != name.toLowerCase() || g.get("system_key") != systemKey)
+                 					{
+                 						holds.add("Flooring group " + key + " contains conflicting material/system identities");
+                 					}
+                 					if(r.get("quantity") == null || r.get("quantity").toDecimal() <= 0 || !validUnits.contains(ifnull(r.get("unit"),"").toString()))
+                 					{
+                 						holds.add("Flooring group " + key + " needs positive quantities and explicit native units on assigned rows");
+                 					}
+                 					known = ifnull(r.get("gc_known"),"").toString().trim();
+                 					if(known != "" && known != "Yes" && known != "No")
+                 					{
+                 						errors.add("GC schedule answer must be Yes or No");
+                 					}
+                 					else if(known != "")
+                 					{
+                 						previousKnown = g.get("schedule_known").toString();
+                 						if(previousKnown != "" && previousKnown != known)
+                 						{
+                 							holds.add("Flooring group " + key + " has conflicting GC schedule Yes/No answers");
+                 						}
+                 						else
+                 						{
+                 							g.put("schedule_known",known);
+                 							if(known == "Yes")
+                 							{
+                 								if(r.get("gc_days") == null || r.get("gc_days").toDecimal() <= 0)
+                 								{
+                 									holds.add("Flooring group " + key + " needs positive GC installation days");
+                 								}
+                 								else
+                 								{
+                 									days = r.get("gc_days").toDecimal();
+                 									basis = ifnull(r.get("gc_day_basis"),"").toString().trim();
+                 									source = ifnull(r.get("gc_source"),"").toString().trim();
+                 									if(basis != "Working days" && basis != "Calendar days")
+                 									{
+                 										holds.add("Flooring group " + key + " GC day basis is unconfirmed");
+                 									}
+                 									if(source == "")
+                 									{
+                 										holds.add("Flooring group " + key + " needs the GC schedule source/basis");
+                 									}
+                 									if(g.get("installation_days") != null && (g.get("installation_days").toDecimal() != days || g.get("day_basis") != basis))
+                 									{
+                 										holds.add("Flooring group " + key + " has conflicting GC days/day basis");
+                 									}
+                 									else
+                 									{
+                 										g.put("installation_days",days);
+                 										g.put("day_basis",basis);
+                 										sources = g.get("schedule_sources");
+                 										if(source != "" && !sources.contains(source))
+                 										{
+                 											sources.add(source);
+                 										}
+                 										g.put("schedule_sources",sources);
+                 									}
+                 								}
+                 							}
+                 							// No deliberately ignores all retained hidden days, basis and source values.
+                 						}
+                 					}
+                 					// An unanswered extra zone row can reuse another answered row in its same group.
+                 					groups.put(key,g);
+                 				}
+                 			}
+                 		}
+                 		for each  groupKey in groups.keys()
+                 		{
+                 			g = groups.get(groupKey);
+                 			if(g.get("schedule_known") == "")
+                 			{
+                 				holds.add("Flooring group " + groupKey + " needs a Yes/No GC schedule answer");
+                 			}
+                 		}
+                 		distinctCount = numbers.size();
+                 		out.put("declared_type_count",packet.get("declared_type_count"));
+                 		out.put("represented_group_count",distinctCount);
+                 		out.put("unassigned_rows_preserved",unassigned);
+                 		out.put("groups",groups);
+                 		if(countKnown)
+                 		{
+                 			nextNumber = 1;
+                 			sortedNumbers = numbers.sort(true);
+                 			for each  n in sortedNumbers
+                 			{
+                 				if(n == nextNumber)
+                 				{
+                 					nextNumber = nextNumber + 1;
+                 				}
+                 			}
+                 			if(nextNumber <= declared)
+                 			{
+                 				out.put("next_type_number",nextNumber);
+                 			}
+                 			progress = distinctCount + " of " + declared.toLong() + " declared flooring groups represented.";
+                 			if(distinctCount != declared)
+                 			{
+                 				holds.add("Declared flooring group count does not match represented groups");
+                 				progress = progress + " Add or assign material scope for flooring type " + nextNumber + "; no blank records were created.";
+                 			}
+                 			out.put("progress_text",progress);
+                 		}
+                 		else
+                 		{
+                 			out.put("progress_text","Begin with how many flooring types are being estimated. Existing scope rows are unchanged.");
+                 		}
+                 		out.put("input_valid",errors.size() == 0);
+                 		if(errors.size() == 0 && holds.size() == 0)
+                 		{
+                 			out.put("status","DECLARED_GROUP_INTAKE_CAPTURED_NOT_SCOPE_OR_STAFFING_APPROVAL");
+                 			out.put("declared_groups_ready",true);
+                 		}
+                 	}	catch (e)
+                 	{
+                 		errors.add("Malformed count, type number, quantity, days or intake packet");
+                 		out.put("status","HOLD_MALFORMED_INTAKE");
+                 		out.put("input_valid",false);
+                 		out.put("declared_groups_ready",false);
+                 	}
+                 	out.put("errors",errors);
+                 	out.put("holds",holds);
+                 	return out;
+                 }

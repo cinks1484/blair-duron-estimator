@@ -1,0 +1,38 @@
+[
+  {
+    "name": "First Working days answer",
+    "before_conflict": true,
+    "after_conflict": false,
+    "passed": true
+  },
+  {
+    "name": "First Calendar days answer",
+    "before_conflict": true,
+    "after_conflict": false,
+    "passed": true
+  },
+  {
+    "name": "Repeated identical answer",
+    "before_conflict": false,
+    "after_conflict": false,
+    "passed": true
+  },
+  {
+    "name": "Changed days conflict",
+    "before_conflict": true,
+    "after_conflict": true,
+    "passed": true
+  },
+  {
+    "name": "Changed basis conflict",
+    "before_conflict": true,
+    "after_conflict": true,
+    "passed": true
+  },
+  {
+    "name": "Fractional same days accepted",
+    "before_conflict": false,
+    "after_conflict": false,
+    "passed": true
+  }
+]
