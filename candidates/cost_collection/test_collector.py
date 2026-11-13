@@ -151,4 +151,54 @@ class Hardening(unittest.TestCase):
         r=self.run_collection([self.row(cost=0.004)])
         self.assertIn('HOLD_COST:job:freight_cost',r['holds'])
 
+class ExactTarget(unittest.TestCase):
+    setUp = Tests.setUp
+    row = Tests.row
+    run_collection = Tests.run_collection
+    def test_exact_opt_in_retains_category_and_precision(self):
+        from pricing_bridge import pricing_cost_transport, EXACT_PRICING_CONTRACT
+        a=self.row('freight',cost='0.004')
+        t=pricing_cost_transport(self.run_collection([a]),target_contract=EXACT_PRICING_CONTRACT)
+        r=next(r for r in t['cost_rows'] if r['owner_key']==a['owner_key'])
+        self.assertEqual((r['kind'],r['amount']),('freight','0.004'))
+        self.assertFalse(any('ROUNDING_BOUNDARY' in h for h in t['holds']))
+        self.assertFalse(t['cost_complete']); self.assertIsNone(t['expected_cost_owners'])
+    def test_exact_combined_lodging_no_invented_split(self):
+        from pricing_bridge import pricing_cost_transport, EXACT_PRICING_CONTRACT
+        t=pricing_cost_transport(self.run_collection([self.row('lodging_per_diem')]),target_contract=EXACT_PRICING_CONTRACT)
+        self.assertTrue(any(r['kind']=='lodging_per_diem' for r in t['cost_rows']))
+        self.assertFalse(any('LODGING_PER_DIEM_SPLIT' in h for h in t['holds']))
+    def test_unknown_target_retains_old_hold(self):
+        from pricing_bridge import pricing_cost_transport
+        t=pricing_cost_transport(self.run_collection([self.row(cost='0.004')]),target_contract='unrecognized')
+        self.assertTrue(any('ROUNDING_BOUNDARY' in h for h in t['holds']))
+    def test_exact_target_preserves_source_holds(self):
+        from pricing_bridge import pricing_cost_transport, EXACT_PRICING_CONTRACT
+        c=collect(self.s)
+        t=pricing_cost_transport(c,target_contract=EXACT_PRICING_CONTRACT)
+        self.assertTrue(set(c['holds']).issubset(t['holds']))
+        self.assertFalse(t['release_allowed'])
+
+class ContextIsolation(unittest.TestCase):
+    setUp = Tests.setUp
+    row = Tests.row
+    run_collection = Tests.run_collection
+    def test_precision_and_traps_do_not_change_collection_or_transport(self):
+        from decimal import localcontext, Inexact, Rounded
+        from pricing_bridge import pricing_cost_transport, EXACT_PRICING_CONTRACT
+        rows=[self.row(cost='12345.123456789012')]
+        expected=self.run_collection(rows)
+        expected_transport=pricing_cost_transport(expected,target_contract=EXACT_PRICING_CONTRACT)
+        with localcontext() as ctx:
+            ctx.prec=6; ctx.traps[Inexact]=True; ctx.traps[Rounded]=True
+            actual=self.run_collection(rows)
+            self.assertEqual(actual,expected)
+            self.assertEqual(pricing_cost_transport(actual,target_contract=EXACT_PRICING_CONTRACT),expected_transport)
+            self.assertEqual(pricing_cost_transport(actual),pricing_cost_transport(expected))
+    def test_row_limit_holds(self):
+        r=self.run_collection([self.row(key=str(i)) for i in range(1001)])
+        self.assertIn('HOLD_OWNER_ROW_LIMIT',r['holds'])
+        self.assertIsNone(r['known_cost_subtotal'])
+        self.assertFalse(r['release_allowed'])
+
 if __name__=='__main__': unittest.main(verbosity=2)

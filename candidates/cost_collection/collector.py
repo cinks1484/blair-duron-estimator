@@ -1,5 +1,5 @@
 """Pure, read-only cost reconciliation. Never grants financial or workflow release."""
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, Context, localcontext
 import hashlib
 import json
 
@@ -34,7 +34,7 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
                                      allow_nan=False).encode()).hexdigest()
 
-def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
+def _collect(snapshot, additional_rows=(), final_source_fingerprint=None):
     """Reconcile a captured current ledger and explicitly supplied cost candidates.
 
     Additional rows use the existing owner schema plus estimate_id and
@@ -158,6 +158,16 @@ def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
         'records_written': False, 'live_verified': False,
         'holds': sorted(set(holds)),
     }
+
+def collect(snapshot, additional_rows=(), final_source_fingerprint=None):
+    # Fixed context resets caller precision/traps; all accepted sums remain exact.
+    with localcontext(Context(prec=80)):
+        if len(snapshot.get('ledger', {}).get('ledger_by_owner', {})) + len(additional_rows) > 1000:
+            limited = dict(snapshot)
+            limited['ledger'] = dict(snapshot.get('ledger', {}), ledger_by_owner={},
+                known_cost_subtotal=None, holds=list(snapshot.get('ledger', {}).get('holds', [])) + ['HOLD_OWNER_ROW_LIMIT'])
+            return _collect(limited, (), final_source_fingerprint)
+        return _collect(snapshot, additional_rows, final_source_fingerprint)
 
 if __name__ == '__main__':
     import argparse

@@ -1,0 +1,27 @@
+{
+  "status": "OFFLINE_REFERENCE_ONLY",
+  "pricing_contract": "BD_PRICING_EXACT_COST_R2",
+  "cost_tests_passed": 35,
+  "pricing_tests_passed": 33,
+  "independent_rational_cases_passed": 300,
+  "independent_exact_repository_layout_verified": true,
+  "hashes": {
+    "candidates/pricing/test_fractional_boundary.py": "ac84cc88d0595aca6a77ad1fb43a99ceed6f4aec9f86cc88480805f806af8e26",
+    "candidates/pricing/pricing_rules.py": "4b1e55b0095549ae0e2ee6e597f1d434ada83208a850228bf31fbe3f82ee700e",
+    "candidates/pricing/test_pricing_rules.py": "c9e66544aae45f2c09a2de12fc6cfcca88d07e5b45263aa62ede98139081041f",
+    "candidates/cost_collection/pricing_bridge.py": "f95be8ea4d0b9cd25daea5a4bc0c762d7a9e0d9fa26ac3db2271de3190acc01a",
+    "candidates/cost_collection/test_collector.py": "6aad61dcb42e7c918f32b5ca454819c3dbec9daae21ff8e0d425444b1931a38c",
+    "candidates/cost_collection/collector.py": "1f781ddd1aa4fed7d937c06fa486a442e9821328f4373e663de8d0524e4b9316"
+  },
+  "cost_original_test_sha256": "ac207d99c58483f06e92a31064fb9ccae991a84f8a789a64ca20fed64b17dea7",
+  "cost_test_adaptation": "Only external fixture loader replaced with inline invented four-owner fixture.",
+  "native_executed": false,
+  "native_precision_verified": false,
+  "release_allowed": false,
+  "remaining": [
+    "Native precision adapter and saved-estimate integration",
+    "Authenticated complete owner manifests and source versions",
+    "Native risk-range guard and scoring integration"
+  ],
+  "oracle_provenance": "Independent QA compared exact raw costs, allowances, minimum-margin ceiling and fee totals using Fraction arithmetic against the final pricing core."
+}

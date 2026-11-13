@@ -1,21 +1,27 @@
 {
-  "package_revision": "R3 hardening",
-  "collector_contract": "BD_COST_COLLECTION_DRY_RUN_R2",
   "status": "OFFLINE_REFERENCE_ONLY",
-  "core_sha256": "c4f8b352c2a8866f16d5550d92781b063c8fb6b5e8c12a38518c641d1e8f9a9c",
-  "bridge_sha256": "308e49147f9c0c14d680245a70c63fe7abb8ce8a040eff89c8e741cb87c6772f",
-  "original_test_sha256": "7baee3bf6830c80749da27731b48d01e1b19c64299800329f366f3016cb8af08",
-  "repository_test_sha256": "186d6038d1c88e5bf9b4d4170d16aa4966231465259d99644a2933063253ae43",
-  "test_change": "External saved-record fixture loader replaced with an invented inline four-owner fixture. Core and bridge unchanged.",
-  "tests_passed": 29,
-  "independent_exact_variant_passed": 29,
-  "original_source_adversarial_assertions_passed": 11,
-  "raw_fixture_included": false,
-  "native_deployed": false,
-  "production_verified": false,
-  "limits": [
-    "Exact fractional costs are preserved; pricing requires approved rounding boundary.",
-    "Source authenticity and complete expected owner manifests remain unverified.",
-    "No complete-cost, quote, approval or release authority is granted."
-  ]
+  "pricing_contract": "BD_PRICING_EXACT_COST_R2",
+  "cost_tests_passed": 35,
+  "pricing_tests_passed": 33,
+  "independent_rational_cases_passed": 300,
+  "independent_exact_repository_layout_verified": true,
+  "hashes": {
+    "candidates/pricing/test_fractional_boundary.py": "ac84cc88d0595aca6a77ad1fb43a99ceed6f4aec9f86cc88480805f806af8e26",
+    "candidates/pricing/pricing_rules.py": "4b1e55b0095549ae0e2ee6e597f1d434ada83208a850228bf31fbe3f82ee700e",
+    "candidates/pricing/test_pricing_rules.py": "c9e66544aae45f2c09a2de12fc6cfcca88d07e5b45263aa62ede98139081041f",
+    "candidates/cost_collection/pricing_bridge.py": "f95be8ea4d0b9cd25daea5a4bc0c762d7a9e0d9fa26ac3db2271de3190acc01a",
+    "candidates/cost_collection/test_collector.py": "6aad61dcb42e7c918f32b5ca454819c3dbec9daae21ff8e0d425444b1931a38c",
+    "candidates/cost_collection/collector.py": "1f781ddd1aa4fed7d937c06fa486a442e9821328f4373e663de8d0524e4b9316"
+  },
+  "cost_original_test_sha256": "ac207d99c58483f06e92a31064fb9ccae991a84f8a789a64ca20fed64b17dea7",
+  "cost_test_adaptation": "Only external fixture loader replaced with inline invented four-owner fixture.",
+  "native_executed": false,
+  "native_precision_verified": false,
+  "release_allowed": false,
+  "remaining": [
+    "Native precision adapter and saved-estimate integration",
+    "Authenticated complete owner manifests and source versions",
+    "Native risk-range guard and scoring integration"
+  ],
+  "oracle_provenance": "Independent QA compared exact raw costs, allowances, minimum-margin ceiling and fee totals using Fraction arithmetic against the final pricing core."
 }

@@ -2,7 +2,7 @@
 Caller must obtain protected saved-source receipts; booleans here are test transport.
 Rates are decimals, amounts are USD strings or Decimal, never binary floats.
 """
-from decimal import Decimal as D, ROUND_HALF_UP, ROUND_CEILING, InvalidOperation
+from decimal import Decimal as D, ROUND_HALF_UP, ROUND_CEILING, InvalidOperation, localcontext, Context, DivisionByZero, Overflow
 
 class Hold(ValueError):
     pass
@@ -16,6 +16,8 @@ def num(value, name):
         raise Hold('MISSING_OR_INVALID_' + name)
     if not n.is_finite() or n < 0 or n > D('100000000'):
         raise Hold('MISSING_OR_INVALID_' + name)
+    if n.as_tuple().exponent < -12:
+        raise Hold('UNSUPPORTED_PRECISION_' + name)
     return n
 
 def money(n):
@@ -32,6 +34,8 @@ def ledger(rows, expected, *, kinds, prefix):
         raise Hold('MISSING_' + prefix + '_MANIFEST')
     if any(not isinstance(k, str) or not k for k in expected) or len(set(expected)) != len(expected):
         raise Hold('INVALID_' + prefix + '_MANIFEST')
+    if len(rows) > 1000 or len(expected) > 1000:
+        raise Hold('BOUND_' + prefix + '_MANIFEST')
     seen = set()
     result = []
     for row in rows:
@@ -46,8 +50,8 @@ def ledger(rows, expected, *, kinds, prefix):
         if kind not in kinds:
             raise Hold('INVALID_' + prefix + '_KIND')
         value = num(row.get('amount'), prefix + '_AMOUNT')
-        if money(value) != value:
-            raise Hold('UNROUNDED_' + prefix + '_AMOUNT')
+        if prefix == 'BASELINE' and kind != 'material_purchase' and money(value) != value:
+            raise Hold('UNROUNDED_' + prefix + '_SELL_AMOUNT')
         if value == 0:
             required(row, 'zero_reason')
         result.append((key, kind, value))
@@ -56,17 +60,29 @@ def ledger(rows, expected, *, kinds, prefix):
     return result
 
 COST_KINDS = {'material', 'labor', 'equipment', 'travel', 'lodging', 'per_diem',
-              'supervision', 'other', 'internal_insurance', 'internal_bond'}
+              'supervision', 'other', 'internal_insurance', 'internal_bond',
+              'lodging_per_diem', 'consumables', 'freight', 'direct_charges'}
 BASELINE_KINDS = {'material_purchase', 'labor', 'equipment', 'other'}
 
 
+PRICING_CONTRACT = 'BD_PRICING_EXACT_COST_R2'
+
+
 def calculate(p):
+    # Fixed high precision makes source order and ambient Decimal context irrelevant.
+    with localcontext(Context(prec=80, rounding=ROUND_HALF_UP,
+                              Emin=-999999, Emax=999999, capitals=1, clamp=0,
+                              traps=[InvalidOperation, DivisionByZero, Overflow])):
+        return _calculate(p)
+
+
+def _calculate(p):
     """Reconcile one complete cost scenario. Outer solver must recost PE/PM and risk
     against selected_pre_fee_sell until these evaluated revenue inputs agree.
     No silent zero, no punch/risk already in cost, no fee already in baseline.
     See README for schema and unresolved source-policy bindings.
     """
-    out = dict(status='HOLD', holds=[], arithmetic_available=False,
+    out = dict(contract=PRICING_CONTRACT, status='HOLD', holds=[], arithmetic_available=False,
                quote_ready=False, release_allowed=False, source_authenticated=False,
                records_written=False, customer_total_with_material_tax=None)
     try:
@@ -98,9 +114,11 @@ def calculate(p):
         base_cost = sum((v for _, _, v in costs), D('0'))
         if base_cost <= 0:
             raise Hold('ZERO_PROJECT_COST')
-        punch = money(base_cost * D('.03'))
-        risk_cost = money(base_cost * rate)
-        complete_cost = base_cost + punch + risk_cost
+        punch_raw = base_cost * D('.03')
+        risk_raw = base_cost * rate
+        complete_cost = base_cost + punch_raw + risk_raw
+        punch = money(punch_raw)
+        risk_cost = money(risk_raw)
         material_purchase = sum((v for _, k, v in baseline if k == 'material_purchase'), D('0'))
         ledger_material = sum((v for _, k, v in costs if k == 'material'), D('0'))
         if material_purchase != ledger_material:
@@ -132,6 +150,11 @@ def calculate(p):
         out.update(status='ARITHMETIC_ONLY_NOT_ADMISSION', arithmetic_available=True,
                    pre_allowance_cost=base_cost, punch_base=base_cost, risk_base=base_cost,
                    punch_cost=punch, risk_cost=risk_cost, complete_estimated_cost=complete_cost,
+                   pre_allowance_cost_display=money(base_cost),
+                   punch_cost_unrounded=punch_raw, risk_cost_unrounded=risk_raw,
+                   complete_estimated_cost_display=money(complete_cost),
+                   display_rounding_residual=money(complete_cost)-(money(base_cost)+punch+risk_cost),
+                   rounding_policy='EXACT_COST_THROUGH_ALLOWANCES_AND_MARGIN_DISPLAY_HALF_UP',
                    material_purchase_cost=material_purchase, material_sell=material_sell,
                    baseline_pre_fee_sell=base_sell, minimum_pre_fee_sell=floor,
                    project_margin_adjustment=adjustment, selected_pre_fee_sell=selected,

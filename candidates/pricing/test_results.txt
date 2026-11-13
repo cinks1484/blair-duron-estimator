@@ -1,6 +1,13 @@
-Publication-time in-memory module execution of the exact repository text; no source files modified.
+Exact coordinated repository text: 33/33 PASS (18 pricing + 15 fractional boundary), independently repeated. Independent QA additionally passed 300 Fraction-based rational oracle cases against the same pricing core.
+
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 0.001s
+Ran 18 tests in 0.002s
+
+OK
+
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
 
 OK

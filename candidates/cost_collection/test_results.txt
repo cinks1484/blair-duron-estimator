@@ -1,37 +1,7 @@
-Independent exact synthetic-fixture repository variant: 29/29 PASS. Original-source independent review also passed 11 targeted adversarial assertions. No retained saved-record fixture is read by the repository variant.
+Exact synthetic-fixture repository text: 35/35 PASS, independently repeated in the coordinated repository layout. No retained receipt read.
 
-Publication-time exact variant test log:
-test_extreme_numbers_hold_without_crash (test_collector.Hardening.test_extreme_numbers_hold_without_crash) ... ok
-test_invalid_baseline_total_holds (test_collector.Hardening.test_invalid_baseline_total_holds) ... ok
-test_missing_optional_covers_normalized (test_collector.Hardening.test_missing_optional_covers_normalized) ... ok
-test_new_float_candidate_rejected (test_collector.Hardening.test_new_float_candidate_rejected) ... ok
-test_combined_lodging_needs_source_split (test_collector.PrecisionAndBridge.test_combined_lodging_needs_source_split) ... ok
-test_foreign_scope_rejected (test_collector.PrecisionAndBridge.test_foreign_scope_rejected) ... ok
-test_fractional_native_costs_preserved (test_collector.PrecisionAndBridge.test_fractional_native_costs_preserved) ... ok
-test_missing_cost_remains_held_through_bridge (test_collector.PrecisionAndBridge.test_missing_cost_remains_held_through_bridge) ... ok
-test_pricing_rounding_boundary_held (test_collector.PrecisionAndBridge.test_pricing_rounding_boundary_held) ... ok
-test_transport_maps_all_unambiguous_categories (test_collector.PrecisionAndBridge.test_transport_maps_all_unambiguous_categories) ... ok
-test_transport_never_self_certifies_scope (test_collector.PrecisionAndBridge.test_transport_never_self_certifies_scope) ... ok
-test_bad_costs_hold (test_collector.Tests.test_bad_costs_hold) ... ok
-test_baseline_mismatch (test_collector.Tests.test_baseline_mismatch) ... ok
-test_candidate_collects_each_category (test_collector.Tests.test_candidate_collects_each_category) ... ok
-test_conflicting_owner_removed (test_collector.Tests.test_conflicting_owner_removed) ... ok
-test_different_estimate_rejected (test_collector.Tests.test_different_estimate_rejected) ... ok
-test_duplicate_coverage_both_removed (test_collector.Tests.test_duplicate_coverage_both_removed) ... ok
-test_duplicate_resource_both_removed (test_collector.Tests.test_duplicate_resource_both_removed) ... ok
-test_explicit_zero_retained (test_collector.Tests.test_explicit_zero_retained) ... ok
-test_included_children_not_added (test_collector.Tests.test_included_children_not_added) ... ok
-test_missing_evidence_rejected (test_collector.Tests.test_missing_evidence_rejected) ... ok
-test_missing_is_null (test_collector.Tests.test_missing_is_null) ... ok
-test_no_release_even_all_categories (test_collector.Tests.test_no_release_even_all_categories) ... ok
-test_owner_key_conflict_held (test_collector.Tests.test_owner_key_conflict_held) ... ok
-test_pure_and_deterministic (test_collector.Tests.test_pure_and_deterministic) ... ok
-test_repeated_owner_once (test_collector.Tests.test_repeated_owner_once) ... ok
-test_retained_baseline (test_collector.Tests.test_retained_baseline) ... ok
-test_source_recheck_required (test_collector.Tests.test_source_recheck_required) ... ok
-test_stale_candidate_rejected (test_collector.Tests.test_stale_candidate_rejected) ... ok
-
+...................................
 ----------------------------------------------------------------------
-Ran 29 tests in 0.003s
+Ran 35 tests in 0.007s
 
 OK
