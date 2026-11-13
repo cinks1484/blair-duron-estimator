@@ -48,7 +48,8 @@ class Store:
         self.db.executescript('''CREATE TABLE IF NOT EXISTS revisions(estimate TEXT, revision INTEGER, body TEXT, hash TEXT, PRIMARY KEY(estimate,revision));
         CREATE TABLE IF NOT EXISTS heads(estimate TEXT PRIMARY KEY, revision INTEGER);
         CREATE TABLE IF NOT EXISTS requests(key TEXT PRIMARY KEY, fingerprint TEXT, estimate TEXT, revision INTEGER);
-        CREATE TABLE IF NOT EXISTS reviews(estimate TEXT, revision INTEGER, hash TEXT, dependencies TEXT, reviewer TEXT, PRIMARY KEY(estimate,revision));''')
+        CREATE TABLE IF NOT EXISTS reviews(estimate TEXT, revision INTEGER, hash TEXT, dependencies TEXT, reviewer TEXT, PRIMARY KEY(estimate,revision));
+        CREATE TABLE IF NOT EXISTS outbox(artifact_id TEXT PRIMARY KEY, estimate TEXT, revision INTEGER, envelope TEXT, public TEXT, state TEXT);''')
     def load(self,estimate,revision=None):
         if revision is None:
             head=self.db.execute('SELECT revision FROM heads WHERE estimate=?',(estimate,)).fetchone()
@@ -75,6 +76,7 @@ class Store:
             self.db.execute('INSERT INTO revisions VALUES(?,?,?,?)',(estimate,rev,body,digest(packet)))
             self.db.execute('INSERT OR REPLACE INTO heads VALUES(?,?)',(estimate,rev))
             self.db.execute('INSERT INTO requests VALUES(?,?,?,?)',(request_key,fingerprint,estimate,rev))
+            self.db.execute("UPDATE outbox SET state='cancelled_stale' WHERE estimate=? AND revision<>? AND state='queued'",(estimate,rev))
             self.db.execute('COMMIT'); return self.load(estimate,rev)
         except Exception:
             if self.db.in_transaction: self.db.execute('ROLLBACK')
@@ -125,6 +127,54 @@ class Store:
             g=groups[key]; g['all_inclusive_amount']=money(g.pop('amount_cents')); lines.append(g)
         # Explicit construction only: never copy a private row/receipt into output.
         return {'status':'LOCAL TEST DRAFT — NOT A CUSTOMER OFFER','release_allowed':False,'customer':p['customer'],'project':p['project'],'currency':'USD','lines':lines,'total':p['total']}
+
+    def _envelope(self,estimate,revision,current_dependencies,public):
+        item=self.load(estimate,revision)
+        return {'estimate_id':estimate,'revision':revision,'revision_hash':item['hash'],
+                'dependencies':current_dependencies,'public_hash':digest(public),
+                'format_version':'customer_projection_v1'}
+    def enqueue_draft(self,estimate,revision,current_dependencies):
+        """Atomic test-only outbox creation. Envelope stays outside customer payload."""
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            public=self._preview(estimate,revision,current_dependencies)
+            envelope=self._envelope(estimate,revision,current_dependencies,public)
+            artifact_id=digest(envelope)
+            self.db.execute('INSERT OR IGNORE INTO outbox VALUES(?,?,?,?,?,?)',
+                (artifact_id,estimate,revision,canonical(envelope),canonical(public),'queued'))
+            row=self.db.execute('SELECT state FROM outbox WHERE artifact_id=?',(artifact_id,)).fetchone()
+            self.db.execute('COMMIT')
+            return {'artifact_id':artifact_id,'private_envelope':envelope,'state':row[0],
+                    'release_allowed':False,'publishable':False}
+        except Exception:
+            if self.db.in_transaction:self.db.execute('ROLLBACK')
+            raise
+    def dispatch_test(self,artifact_id,current_dependencies):
+        """Simulate consumption within the same transaction as freshness validation.
+        No external send, callback, public token or publication permission is produced.
+        A real asynchronous network send needs a separate production protocol.
+        """
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            row=self.db.execute('SELECT estimate,revision,envelope,public,state FROM outbox WHERE artifact_id=?',(artifact_id,)).fetchone()
+            if not row:raise Hold('UNKNOWN_ARTIFACT')
+            estimate,revision,raw_envelope,raw_public,state=row
+            if state=='queued':
+                try:
+                    public=self._preview(estimate,revision,current_dependencies)
+                    envelope=self._envelope(estimate,revision,current_dependencies,public)
+                    if raw_envelope!=canonical(envelope) or raw_public!=canonical(public) or artifact_id!=digest(envelope):
+                        raise Hold('ARTIFACT_INTEGRITY_MISMATCH')
+                    state='dispatched_test'
+                except Hold:
+                    state='cancelled_stale'
+                self.db.execute('UPDATE outbox SET state=? WHERE artifact_id=?',(state,artifact_id))
+            self.db.execute('COMMIT')
+            return {'artifact_id':artifact_id,'state':state,'release_allowed':False,'publishable':False,
+                    'external_send_performed':False}
+        except Exception:
+            if self.db.in_transaction:self.db.execute('ROLLBACK')
+            raise
 
 def render_html(public,logo_data_uri):
     """Supply verified company logo PNG/JPEG. No remote fetches or hidden private payload."""

@@ -1,12 +1,13 @@
 {
   "status": "OFFLINE_REFERENCE_ONLY",
-  "core_sha256": "4e870c550fcacca3535f560b5bc08b4e0db864df18941971af76697b85028c95",
-  "test_sha256": "b40b7b07f23e9f4829b4ef92904d30668600c0ccbac81ad50bf685d737cdea58",
-  "tests_passed": 21,
-  "tests_total": 21,
+  "core_sha256": "b86cac1768c5c3844a9119e42a9a2344175a0fdcaf67b763902f30690d46d15b",
+  "test_sha256": "219f5f3b402c8e0c073e860990ee2749f57d8aa7aff664533f681998fb507797",
+  "tests_passed": 28,
+  "tests_total": 28,
+  "additional_independent_checks": 7,
   "independent_repository_layout_verified": true,
-  "pricing_dependency_commit": "a3b36d93ca04d5ebd493d131b539cb965fddea6d",
   "native_deployed": false,
-  "publication_implemented": false,
-  "remaining_limitation": "A later revision can stale an already returned preview after COMMIT. Native publication requires atomic artifact/outbox validation and stale-dispatch cancellation."
+  "external_send_performed": false,
+  "production_publication_implemented": false,
+  "limitation": "Local SQLite outbox and simulated dispatch only; no Creator transaction, effective ACL or atomic external-delivery guarantee. Historical dispatched_test entries do not assert current revision freshness."
 }

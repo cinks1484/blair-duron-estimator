@@ -112,6 +112,49 @@ class Tests(unittest.TestCase):
         import base64
         logo='data:image/png;base64,'+base64.b64encode(b'\x89PNG\r\n\x1a\nTEST_ONLY').decode()
         self.assertIn('interrupted by other trades',render_html(self.preview(),logo))
+    def queue(self):
+        self.preview()
+        return self.s.enqueue_draft('EST-TEST',1,self.s.dependencies(self.p))
+    def test_outbox_idempotency_and_private_envelope(self):
+        item=self.queue();again=self.s.enqueue_draft('EST-TEST',1,self.s.dependencies(self.p))
+        self.assertEqual(item,again);self.assertFalse(item['publishable'])
+        self.assertEqual(item['private_envelope']['revision'],1)
+        public=json.loads(self.s.db.execute('SELECT public FROM outbox').fetchone()[0])
+        for key in ['revision_hash','dependencies','estimate_id','private_envelope']:self.assertNotIn(key,json.dumps(public))
+    def test_save_cancels_pending_artifact(self):
+        item=self.queue();self.p['project']='Revision 2';self.s.save('EST-TEST',1,self.p,'save-2')
+        self.assertEqual(self.s.db.execute('SELECT state FROM outbox').fetchone()[0],'cancelled_stale')
+        result=self.s.dispatch_test(item['artifact_id'],self.s.dependencies(self.p))
+        self.assertEqual(result['state'],'cancelled_stale');self.assertFalse(result['publishable'])
+    def test_dependency_change_cancels_at_dispatch(self):
+        item=self.queue();deps=self.s.dependencies(self.p);deps['policy']='new-policy'
+        result=self.s.dispatch_test(item['artifact_id'],deps)
+        self.assertEqual(result['state'],'cancelled_stale');self.assertFalse(result['publishable'])
+    def test_dispatch_tampered_public_cancels(self):
+        item=self.queue();self.s.db.execute("UPDATE outbox SET public='{}'")
+        self.assertEqual(self.s.dispatch_test(item['artifact_id'],self.s.dependencies(self.p))['state'],'cancelled_stale')
+    def test_dispatch_once_and_no_release_capability(self):
+        item=self.queue();a=self.s.dispatch_test(item['artifact_id'],self.s.dependencies(self.p))
+        b=self.s.dispatch_test(item['artifact_id'],self.s.dependencies(self.p))
+        self.assertEqual(a,b);self.assertEqual(a['state'],'dispatched_test')
+        self.assertFalse(a['external_send_performed']);self.assertFalse(a['publishable']);self.assertFalse(a['release_allowed'])
+    def test_old_revision_cannot_enqueue_after_commit(self):
+        self.preview();self.s.save('EST-TEST',1,self.p,'save-2')
+        with self.assertRaisesRegex(Hold,'STALE_EXPORT'):
+            self.s.enqueue_draft('EST-TEST',1,self.s.dependencies(self.p))
+    def test_dispatch_interleaved_revision_cannot_commit(self):
+        item=self.queue();other=Store(self.path);other.db.execute('PRAGMA busy_timeout=0')
+        original=self.s._preview;observed=[]
+        def interleave(*args):
+            result=original(*args)
+            with self.assertRaisesRegex(sqlite3.OperationalError,'locked'):
+                other.save('EST-TEST',1,fixture(),'during-dispatch')
+            observed.append(True);return result
+        self.s._preview=interleave
+        result=self.s.dispatch_test(item['artifact_id'],self.s.dependencies(self.p))
+        self.s._preview=original;self.assertTrue(observed)
+        self.assertEqual(result['state'],'dispatched_test');self.assertFalse(result['publishable'])
+        other.db.close()
     def test_pricing_to_saved_projection(self):
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'pricing'))
         from pricing_rules import calculate

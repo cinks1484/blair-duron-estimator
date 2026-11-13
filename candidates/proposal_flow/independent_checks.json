@@ -1,0 +1,19 @@
+{
+  "core_sha256": "b86cac1768c5c3844a9119e42a9a2344175a0fdcaf67b763902f30690d46d15b",
+  "original_tests_sha256": "4111e31899df79a15308e0a47e7ec52e307176d841c270beefd4e590aaf52ecb",
+  "repo_tests_sha256": "219f5f3b402c8e0c073e860990ee2749f57d8aa7aff664533f681998fb507797",
+  "independent_cases_passed": [
+    "envelope_tamper_cancelled",
+    "review_removed_cancelled",
+    "source_changed_cancelled",
+    "missing_artifact_rollback",
+    "stale_enqueue_rollback",
+    "repeat_cancel_stays_cancelled",
+    "after_dispatch_revision_historical_state_only"
+  ],
+  "limits": [
+    "Local SQLite reference only",
+    "No external send",
+    "No native or effective permissions verified"
+  ]
+}
