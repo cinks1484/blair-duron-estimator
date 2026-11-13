@@ -1,0 +1,64 @@
+{
+  "fixture_notice": "SYNTHETIC TEST ONLY. Invented identities, quantities, costs, review flags and policy bindings. Not a real estimate or native acceptance.",
+  "estimate_id": "SYNTHETIC-INTEGRATION-ONLY",
+  "crm_deal": {
+    "id": "1111111111111111111",
+    "Deal_Name": "Synthetic cross-package smoke",
+    "Job": {"id": "2222222222222222222"},
+    "Job_Number": "NOT-THE-JOB-LOOKUP-ID",
+    "Billing_Street": "DO NOT PREFILL AS JOB ADDRESS"
+  },
+  "interview": {
+    "contract": "BD_FLOORING_INTAKE_INPUT_R1",
+    "declared_type_count": 2,
+    "scope_rows": [
+      {"scope_id": "lvt-a", "type_number": 1, "type_id": "lvt", "material_name": "Synthetic LVT", "system_key": "synthetic-lvt-v1", "quantity": "300", "unit": "SF", "gc_known": "Yes", "gc_days": "2", "gc_day_basis": "Working days", "gc_source": "SYNTHETIC GC"},
+      {"scope_id": "lvt-b", "type_number": 1, "type_id": "lvt", "material_name": "Synthetic LVT", "system_key": "synthetic-lvt-v1", "quantity": "180", "unit": "SF", "gc_known": "Yes", "gc_days": "2", "gc_day_basis": "Working days", "gc_source": "SYNTHETIC GC"},
+      {"scope_id": "epoxy-a", "type_number": 2, "type_id": "epoxy", "material_name": "Synthetic epoxy", "system_key": "synthetic-epoxy-v1", "quantity": "160", "unit": "SF", "gc_known": "Yes", "gc_days": "2", "gc_day_basis": "Working days", "gc_source": "SYNTHETIC GC"}
+    ]
+  },
+  "production": {
+    "lvt": {"qualified": true, "reference": "SYNTHETIC LVT production", "version": "fixture-v1", "hours_basis": "technician_hours", "unit": "SF", "tech_hours_per_unit": "0.1", "min_quantity": "1", "max_quantity": "10000", "min_technicians": "1", "max_parallel_technicians": "5"},
+    "epoxy": {"qualified": true, "reference": "SYNTHETIC epoxy production", "version": "fixture-v1", "hours_basis": "technician_hours", "unit": "SF", "tech_hours_per_unit": "0.2", "min_quantity": "1", "max_quantity": "10000", "min_technicians": "1", "max_parallel_technicians": "5"}
+  },
+  "schedule_fixture": {
+    "net_active_hours_per_day": "8",
+    "site_capacity_reviewed": true,
+    "site_capacity_reference": "SYNTHETIC two independent workfronts",
+    "gc_window_excludes_cure_and_access_blocks": true,
+    "parallel_types": ["lvt", "epoxy"],
+    "deduplicated_project_active_hours": "16",
+    "job_days": "2"
+  },
+  "fixed_costs": [
+    {"owner_key": "material:lvt", "category": "material", "cost": "1500.00", "type_id": "lvt"},
+    {"owner_key": "material:epoxy", "category": "material", "cost": "500.00", "type_id": "epoxy"},
+    {"owner_key": "equipment:project", "category": "equipment", "cost": "400.00"},
+    {"owner_key": "consumables:project", "category": "consumables", "cost": "100.004"},
+    {"owner_key": "travel:project", "category": "travel", "cost": "180.00"},
+    {"owner_key": "lodging:project", "category": "lodging_per_diem", "cost": "240.00"},
+    {"owner_key": "freight:project", "category": "freight", "cost": "70.005"},
+    {"owner_key": "direct:project", "category": "direct_charges", "cost": "50.00"}
+  ],
+  "expected_cost_owners": ["material:lvt", "material:epoxy", "equipment:project", "consumables:project", "travel:project", "lodging:project", "freight:project", "direct:project", "labor:lvt:technician", "labor:lvt:foreman", "labor:epoxy:technician", "labor:epoxy:foreman", "labor:management"],
+  "baseline_rows": [
+    {"owner_key": "baseline:lvt:material", "kind": "material_purchase", "amount": "1500.00", "source_ref": "SYNTHETIC purchase group LVT", "type_id": "lvt"},
+    {"owner_key": "baseline:epoxy:material", "kind": "material_purchase", "amount": "500.00", "source_ref": "SYNTHETIC purchase group epoxy", "type_id": "epoxy"},
+    {"owner_key": "baseline:lvt:labor", "kind": "labor", "amount": "3500.00", "source_ref": "SYNTHETIC labor sell LVT", "type_id": "lvt"},
+    {"owner_key": "baseline:epoxy:labor", "kind": "labor", "amount": "2500.00", "source_ref": "SYNTHETIC labor sell epoxy", "type_id": "epoxy"},
+    {"owner_key": "baseline:lvt:equipment", "kind": "equipment", "amount": "200.00", "source_ref": "SYNTHETIC equipment sell LVT", "type_id": "lvt"},
+    {"owner_key": "baseline:epoxy:equipment", "kind": "equipment", "amount": "200.00", "source_ref": "SYNTHETIC equipment sell epoxy", "type_id": "epoxy"},
+    {"owner_key": "baseline:lvt:other", "kind": "other", "amount": "150.00", "source_ref": "SYNTHETIC other sell LVT", "type_id": "lvt"},
+    {"owner_key": "baseline:epoxy:other", "kind": "other", "amount": "150.00", "source_ref": "SYNTHETIC other sell epoxy", "type_id": "epoxy"}
+  ],
+  "expected_baseline_owners": ["baseline:lvt:material", "baseline:epoxy:material", "baseline:lvt:labor", "baseline:epoxy:labor", "baseline:lvt:equipment", "baseline:epoxy:equipment", "baseline:lvt:other", "baseline:epoxy:other"],
+  "reviewed_baseline_by_type": {"lvt": "5575.00", "epoxy": "3425.00"},
+  "direct_material_tax_by_type": {"lvt": "125.06", "epoxy": "41.69"},
+  "risk_answers": {"schedule": "clear", "substrate": "clear", "access": "clear", "coordination": "clear", "commercial": "clear"},
+  "expected": {
+    "pre_fee_revenue": "16855.08",
+    "customer_total": "17443.21",
+    "base_excluding_management": "10432.009",
+    "management_revenue_coefficient": "0.012144"
+  }
+}
