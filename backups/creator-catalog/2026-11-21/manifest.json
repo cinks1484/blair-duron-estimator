@@ -1,0 +1,115 @@
+{
+  "app": "Blair Duron Job Lifecycle",
+  "environment": "Development",
+  "snapshot_date": "2026-11-20 (America/New_York)",
+  "coverage": "Native report data only. Does not assert hidden fields, attachments, app source, or tested full restore.",
+  "reports": [
+    {
+      "creator_report": "All_Flooring_System_Catalogs",
+      "filename": "flooring-systems.json.gz",
+      "rows": 45,
+      "native_id_unique": true,
+      "field_count": 70,
+      "export_sha256": "87e2b3adb8292c5cdcf8ffc0c5ed792801bfe2ac16cb5ada4c0b4417bb0712dd",
+      "sha256": "ace86077aa843ac359d0899a373884ea3981efb0e78a6249727d68f023a97740",
+      "compressed_bytes": 48764
+    },
+    {
+      "creator_report": "All_Flooring_System_Dependencies",
+      "filename": "flooring-system-dependencies.json.gz",
+      "rows": 426,
+      "native_id_unique": true,
+      "field_count": 18,
+      "export_sha256": "6cb578e7f8a0bd637282527d1680aacb5f5b60366897ae3910475724c3cd5c16",
+      "sha256": "9ecc8f98aa763065ac8fdf25f87c234ee344ea5f1f8020cabcdcb0d705a866ab",
+      "compressed_bytes": 50755
+    },
+    {
+      "creator_report": "All_Equipment_Charge_Catalogs",
+      "filename": "equipment-charge-catalog.xml.gz",
+      "rows": 47,
+      "native_id_unique": true,
+      "field_count": 43,
+      "export_sha256": "339afda0ccc3ac230c764b8d3d306df70b9cf4beb9e0a213a5cfa795118294c6",
+      "sha256": "632d30905ce1f3e1f2827dbf9a198760cb57ef6bd975f081a706f8a38c1dea4b",
+      "compressed_bytes": 7437
+    },
+    {
+      "creator_report": "Equipment_Cable_Dependency_Report",
+      "filename": "equipment-cable-dependencies.json.gz",
+      "rows": 33,
+      "native_id_unique": true,
+      "field_count": 14,
+      "export_sha256": "70b9d2b9470628f6bc8fe49f7a660bb23f0f16f30e05a529f78ccc2223e415ef",
+      "sha256": "137d67af4f1396ee7195489533903d8e0d422f90b92f0a97694511407f948396",
+      "compressed_bytes": 1185
+    },
+    {
+      "creator_report": "All_System_Recipe_Catalogs",
+      "filename": "system-recipes.json.gz",
+      "rows": 22,
+      "native_id_unique": true,
+      "field_count": 14,
+      "export_sha256": "1f86872680c06a3a2b7f388453a190e9cdc83fede8438c67f969a30ba1a840a9",
+      "sha256": "1a6f733a937099b872a05be3934c3447d98a14df713320b47faa16c4dff33bca",
+      "compressed_bytes": 1178
+    },
+    {
+      "creator_report": "Operation_Catalog_Report",
+      "filename": "operations.json.gz",
+      "rows": 91,
+      "native_id_unique": true,
+      "field_count": 26,
+      "export_sha256": "5d326071fe6a2b3995b97564dadfcbc4fa5f12ee497cb07de867101cd7f5a6d0",
+      "sha256": "62217b9af491aae5420cfa0975160e550b87691782302bc8f8cc5d8d16a58850",
+      "compressed_bytes": 6282
+    },
+    {
+      "creator_report": "All_Company_Rate_Controls",
+      "filename": "company-rate-controls.json.gz",
+      "rows": 46,
+      "native_id_unique": true,
+      "field_count": 12,
+      "export_sha256": "82f14239fddb3f8d08edd24817dbbebc07644de839ddadbc2a0c1306645f41d5",
+      "sha256": "c80b24b6b47d3530a8811f9c1ec2debe908113b45a67639c6c23fb4f520b9c7d",
+      "compressed_bytes": 2429
+    },
+    {
+      "creator_report": "All_Customer_Charge_Rules",
+      "filename": "customer-charge-rules.xml.gz",
+      "rows": 35,
+      "native_id_unique": true,
+      "field_count": 11,
+      "export_sha256": "c02eb0859c22ac816047dd0ef1def914a90700386820c2b60a05bbc3059ca546",
+      "sha256": "3c51b1fbe9d2f71e95fc3908ffdc6faf5aa43f0fef174d5dc805add33190192d",
+      "compressed_bytes": 7687
+    }
+  ],
+  "link_checks": {
+    "flooring_system_dependencies": {
+      "references": 426,
+      "unmatched": 0
+    },
+    "equipment_parents": {
+      "references": 33,
+      "unmatched": 0
+    },
+    "equipment_accessories": {
+      "references": 33,
+      "unmatched": 0
+    },
+    "recipe_component_keys": {
+      "references": 65,
+      "unmatched": 0
+    }
+  },
+  "known_reports_not_in_package": [],
+  "record_count": 745,
+  "app_source_included": false,
+  "unverified_scope": [
+    "separate material, price and release reports not exposed in checked navigation",
+    "hidden fields or tables",
+    "linked source attachment bytes",
+    "restoration"
+  ]
+}
