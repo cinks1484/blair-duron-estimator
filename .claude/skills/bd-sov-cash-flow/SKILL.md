@@ -1,0 +1,22 @@
+---
+name: bd-sov-cash-flow
+description: Generate a contract-reconciled projected schedule of values and time-phased cash flow forecast for every Blair Duron estimate before proposal release.
+---
+# Mandatory estimate financial deliverables
+Run on every estimate, regardless of size, and rerun on every pricing, scope, schedule, contract or procurement revision. Produce internal estimate, projected SOV, weekly cash flow forecast with monthly rollup, and financial risk review. Before award label SOV and payment assumptions provisional. After award reconcile to executed contract and approved SOV. Do not alter approved estimate margin or pricing rules.
+## Inputs
+Use estimate version, flooring codes, quantities, system components, labor and equipment schedule, materials, freight, tax, insurance, bond, risk and punch allowances, supplier terms, payroll dates, rental terms, project dates, billing cutoff, payment terms, retainage, stored material eligibility and contract restrictions. Cite source and distinguish verified inputs from assumptions. Missing terms require estimator confirmation; allow provisional scenarios but never imply approval.
+## SOV
+Map each estimate cost and selling-price component exactly once to a billable activity. Adapt to epoxy, urethane cement, MMA, polish, LVT and other systems. Consider preconstruction, submittals, mobilization, equipment, eligible procurement/stored materials, freight, testing, mockups, preparation, repairs, mitigation, primer, base, broadcast, grout, topcoat, cove, joints, protection, QC, punch, demobilization and closeout. Include only applicable defensible activities permitted by contract; no artificial inflation, unsupported earned revenue or double billing. Track stored-to-installed transfers without duplicate billing. Preserve flooring-type subtotal reconciliation and exact grand total to cents. Internal costs and margins must not appear in customer SOV. Allocate overhead/profit reasonably and retain sufficient value for remaining work.
+## Cash flow
+Use weekly dates and monthly rollups from first expenditure through final retainage collection. For each period calculate labor/payroll, material deposits and balances, freight/tax, equipment, travel, insurance/bond, other costs, eligible earned billing, stored materials, retainage withheld/released, net invoice, expected receipt date and amount, opening cash, cash outflow, cash inflow, net movement and closing cumulative cash. Receipts are not billings. Apply billing cutoff and payment lag separately; use actual supplier due dates. Retainage release only at modeled contractual milestone. Include delayed payments and unresolved change orders as separate scenarios, not guaranteed revenue.
+Calculate peak funding requirement = max(0, negative minimum cumulative cash); date of peak; first sustained positive cash date; gross profit and margin; total retainage; remaining cost-to-complete coverage; and maximum cash deficit duration. Reconcile total costs to estimate, total SOV to selling price, total eventual receipts to contract value (assuming full collection), and final cumulative cash to gross profit under consistent cost scope.
+## Optimization
+Compare baseline cost-proportional SOV with optimized contract-permitted allocation. Minimize peak cash deficit and duration using legitimate early billing, supplier terms and scheduling, not false progress. Compare baseline, 30-day additional payment delay, 60-day additional delay, and no stored-material billing where relevant. Show incremental funding reduction and assumptions. If contract terms unknown, flag provisional and do not presume deposits or stored-material eligibility.
+## Outputs
+1. Customer-facing projected SOV with line ID, flooring code, description, scheduled value and total.
+2. Internal detailed cash flow table with weekly/monthly rollups, cumulative billed/received/spent chart and KPIs.
+3. Assumptions, source references, risk flags and estimator checklist.
+4. PM/accounting handoff with billing calendar, procurement commitments and unresolved terms.
+## Release gate
+Every estimate must contain the SOV and forecast, exact reconciliation and explicit assumptions. Require management review for unresolved material billing restrictions, negative cash exposure beyond approved limits, or unsupported allocations. Do not invent a funding threshold. No automatic customer submission or external system changes. Keep cash forecast internal by default. Reforecast at award, schedule changes, procurement changes and actual billing updates.
